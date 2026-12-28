@@ -4,10 +4,10 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Agent skill](https://img.shields.io/badge/agent-skill-orange.svg)](#install)
-[![React 19](https://img.shields.io/badge/React-19-61dafb.svg)](frontend-nomos/SKILL.md)
-[![Accessibility](https://img.shields.io/badge/a11y-first-6a5acd.svg)](frontend-nomos/SKILL.md)
+[![React 19](https://img.shields.io/badge/React-19-61dafb.svg)](frontend-nomos/references/react.md)
+[![Accessibility](https://img.shields.io/badge/a11y-first-6a5acd.svg)](frontend-nomos/references/a11y.md)
 
-`frontend-nomos` is a single-file `SKILL.md` that plugs into **Claude Code, opencode, Codex, Cursor, and any `AGENTS.md` / `CLAUDE.md`-compatible agent**. It turns "make this component" into a review-ready result: correct hooks, native HTML/CSS before JavaScript, real accessibility, and no hallucinated state-management boilerplate.
+`frontend-nomos` is a skill folder — a small `SKILL.md` router plus topic files in `references/` — that plugs into **Claude Code, opencode, Codex, Cursor, and any `AGENTS.md` / `CLAUDE.md`-compatible agent**. It turns "make this component" into a review-ready result: correct hooks, native HTML/CSS before JavaScript, real accessibility, and no hallucinated state-management boilerplate.
 
 ## Why use it
 
@@ -20,21 +20,30 @@ AI agents default to `div`-based buttons, `useEffect` for everything, manual `us
 
 ## Install
 
-Drop `SKILL.md` into your agent's skills directory:
+With the [`skills`](https://github.com/vercel-labs/skills) CLI:
 
 ```bash
-git clone git@github.com:atereshhuk68/frontend-nomos.git
-
-# Claude Code
-mkdir -p ~/.claude/skills/frontend-nomos
-cp frontend-nomos/SKILL.md ~/.claude/skills/frontend-nomos/
-
-# opencode / agents that read ~/.agents/skills
-mkdir -p ~/.agents/skills/frontend-nomos
-cp frontend-nomos/SKILL.md ~/.agents/skills/frontend-nomos/
+npx skills add atereshhuk68/frontend-nomos -g
 ```
 
-Or reference it from your project's `AGENTS.md` / `CLAUDE.md` and let the agent load it on demand. No build step, no dependencies — it is plain Markdown.
+Or copy the whole skill folder by hand. `SKILL.md` alone is not enough: it only routes the agent to the rules in `references/`.
+
+```bash
+git clone https://github.com/atereshhuk68/frontend-nomos.git
+cd frontend-nomos
+
+# Claude Code
+mkdir -p ~/.claude/skills
+cp -R frontend-nomos ~/.claude/skills/
+
+# Codex, opencode / agents that read ~/.agents/skills
+mkdir -p ~/.agents/skills
+cp -R frontend-nomos ~/.agents/skills/
+```
+
+No build step, no dependencies — it is plain Markdown.
+
+**Codex:** name the skill in the prompt, e.g. `$frontend-nomos review app/orders`. Codex CLI 0.178 lists skills to the model by name only, without the description, so smaller models may not open it on their own.
 
 ## What it covers
 
@@ -43,7 +52,7 @@ Or reference it from your project's `AGENTS.md` / `CLAUDE.md` and let the agent 
 | **React** | Composition, compound components, error boundaries, render boundaries, hooks, React Compiler setup and gotchas, React 19 `use()`, `useFormStatus`, `useActionState`, `useOptimistic` |
 | **TypeScript** | Branded types, discriminated unions, `satisfies`, exhaustive switch, template-literal types, type predicates |
 | **Browser primitives** | `<dialog>` + `showModal()`, Popover API, `<details>`, `appearance: base-select`, `:has()`, container queries, `light-dark()`, `contrast-color()`, `@starting-style`, scroll-driven & scroll-snap |
-| **Performance** | State locality over memo, render boundaries, LCP with `fetchpriority`, `sizes="auto"`, virtualization, high-frequency/real-time rendering (workers, `SharedArrayBuffer`, `OffscreenCanvas`) |
+| **Performance** | State locality over memo, render boundaries, LCP with `fetchpriority`, CLS, INP, `sizes="auto"`, high-frequency/real-time rendering (workers, `SharedArrayBuffer`) |
 | **Accessibility** | Semantic HTML, keyboard nav, focus return, `inert`, `aria-live`, labels, contrast |
 | **Data** | TanStack Query invalidation, TanStack Router prefetching via Route Context, no server state in `useState` |
 | **Security** | CSP nonces, DOMPurify for `dangerouslySetInnerHTML`, HttpOnly/Secure/SameSite cookies, CSRF tokens |
@@ -56,7 +65,7 @@ Derived state in effects · event logic in effects · state lifted too high · `
 
 ## Example prompts
 
-Once installed, the skill triggers automatically on prompts like:
+Once installed, the skill is meant to trigger on prompts like these (in Codex, name it explicitly — see [Install](#install)):
 
 - "Build an accessible modal — no dependencies."
 - "Why does this list re-render on every keystroke?"
@@ -73,13 +82,13 @@ Any agent that reads a `SKILL.md` or follows `AGENTS.md` / `CLAUDE.md` instructi
 No. It is framework-agnostic within the frontend — React, TypeScript, HTML, and CSS. TanStack Query/Router and Vite appear as defaults, not requirements.
 
 **Do I need extra dependencies?**
-No. The skill is a single file. It may *recommend* libraries (DOMPurify, Vitest, Playwright), but installs nothing itself.
+No. The skill is plain Markdown. It may *recommend* libraries (DOMPurify, Vitest, Playwright), but installs nothing itself.
 
 **Is it opinionated?**
 Yes, deliberately. It encodes a "browser first, simplest correct solution" bias so agents stop over-engineering UI with JavaScript.
 
 **How do I keep it current?**
-`SKILL.md` is versioned in this repo; pull the latest and re-copy it into your skills directory.
+Installed with the CLI: `npx skills update frontend-nomos -g`. Copied by hand: pull the latest, delete the old `frontend-nomos` folder from your skills directory, then copy the new one — copying over the old folder leaves removed files behind.
 
 ## Topics
 
